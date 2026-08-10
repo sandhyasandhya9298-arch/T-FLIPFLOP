@@ -1,0 +1,369 @@
+# T Flip-Flop Using Verilog
+
+## Overview
+
+This project implements a **T (Toggle) Flip-Flop** using Verilog HDL.
+
+A T flip-flop is a sequential digital circuit that can hold its current state or toggle its output depending on the value of the T input. It is commonly used in counters, frequency dividers, registers, and other sequential logic circuits.
+
+The design is written in **Verilog HDL** and simulated using **Xilinx Vivado Simulator**.
+
+---
+
+## Features
+
+* T flip-flop implemented using Verilog
+* Positive-edge triggered operation
+* Active-high asynchronous reset
+* Complementary output `Qbar`
+* Verilog testbench included
+* Vivado simulation supported
+* Functional waveform can be observed in Vivado
+
+---
+
+## T Flip-Flop Operation
+
+The T flip-flop operates according to the following truth table:
+
+| Reset |  T | Present Q | Next Q |
+| ----- | -: | --------: | -----: |
+| 1     |  X |         X |      0 |
+| 0     |  0 |         0 |      0 |
+| 0     |  0 |         1 |      1 |
+| 0     |  1 |         0 |      1 |
+| 0     |  1 |         1 |      0 |
+
+### Operation
+
+When `Reset = 1`:
+
+```text
+Q = 0
+```
+
+When `Reset = 0` and `T = 0`:
+
+```text
+Q(next) = Q
+```
+
+The output remains unchanged.
+
+When `Reset = 0` and `T = 1`:
+
+```text
+Q(next) = ~Q
+```
+
+The output toggles on every positive edge of the clock.
+
+---
+
+## Characteristic Equation
+
+The characteristic equation of a T flip-flop is:
+
+```text
+Q(next) = T XOR Q
+```
+
+where:
+
+* `Q` = present state
+* `T` = toggle input
+* `Q(next)` = next state
+
+---
+
+## Block Diagram
+
+```text
+             +------------------+
+             |                  |
+      T ---->|                  |
+             |    T Flip-Flop   |----> Q
+    CLK ---->|                  |
+             |                  |----> Qbar
+  RESET ---->|                  |
+             |                  |
+             +------------------+
+```
+
+---
+
+## Project Structure
+
+```text
+t-flip-flop-verilog/
+│
+├── README.md
+│
+├── src/
+│   └── t_flip_flop.v
+│
+├── tb/
+│   └── t_flip_flop_tb.v
+│
+└── simulation/
+    ├── simulation_output.md
+    └── waveform.png
+```
+
+---
+
+## Inputs
+
+| Signal  | Description                    |
+| ------- | ------------------------------ |
+| `clk`   | Clock input                    |
+| `reset` | Active-high asynchronous reset |
+| `T`     | Toggle input                   |
+
+---
+
+## Outputs
+
+| Signal | Description           |
+| ------ | --------------------- |
+| `Q`    | Main flip-flop output |
+| `Qbar` | Complement of Q       |
+
+---
+
+## Verilog Implementation
+
+The design uses a positive-edge-triggered sequential block:
+
+```verilog
+always @(posedge clk or posedge reset)
+```
+
+The reset has priority over the T input.
+
+The main behavior is:
+
+```verilog
+if (reset)
+    Q <= 1'b0;
+else if (T)
+    Q <= ~Q;
+else
+    Q <= Q;
+```
+
+---
+
+## Simulation
+
+### Simulator
+
+**Xilinx Vivado Simulator**
+
+### Clock
+
+The testbench generates a clock with a period of:
+
+```text
+10 ns
+```
+
+The clock is generated using:
+
+```verilog
+forever #5 clk = ~clk;
+```
+
+---
+
+## Test Cases
+
+The testbench verifies the following conditions:
+
+### Test Case 1 — Reset
+
+```text
+Reset = 1
+```
+
+Expected:
+
+```text
+Q = 0
+Qbar = 1
+```
+
+### Test Case 2 — Hold
+
+```text
+Reset = 0
+T = 0
+```
+
+Expected:
+
+```text
+Q remains unchanged
+```
+
+### Test Case 3 — Toggle
+
+```text
+Reset = 0
+T = 1
+```
+
+Expected:
+
+```text
+Q toggles on every positive clock edge
+```
+
+---
+
+## Expected Simulation Output
+
+An example sequence is:
+
+```text
+Time   Reset   T   Q   Qbar
+--------------------------------
+0 ns     1     0   0    1
+10 ns    0     0   0    1
+20 ns    0     0   0    1
+30 ns    0     1   1    0
+40 ns    0     1   0    1
+50 ns    0     1   1    0
+60 ns    0     1   0    1
+```
+
+When `T = 0`, Q stays at its previous value.
+
+When `T = 1`, Q changes state at each positive clock edge.
+
+---
+
+## Running the Project in Vivado
+
+### 1. Create a Vivado Project
+
+Open Vivado and create a new RTL project.
+
+Project name:
+
+```text
+t_flip_flop
+```
+
+Select the FPGA/device appropriate for your project.
+
+### 2. Add Design Source
+
+Add:
+
+```text
+src/t_flip_flop.v
+```
+
+### 3. Add Simulation Source
+
+Add:
+
+```text
+tb/t_flip_flop_tb.v
+```
+
+Set the testbench as the simulation top module.
+
+### 4. Run Simulation
+
+In Vivado:
+
+```text
+Flow Navigator
+    → Simulation
+        → Run Simulation
+            → Run Behavioral Simulation
+```
+
+### 5. View Waveform
+
+Add the following signals to the waveform:
+
+```text
+clk
+reset
+T
+Q
+Qbar
+```
+
+Run the simulation and observe the output.
+
+---
+
+## Expected Waveform
+
+The waveform should show:
+
+```text
+T = 0  → Q holds
+T = 1  → Q toggles
+Reset  → Q becomes 0
+```
+
+Save the Vivado waveform screenshot as:
+
+```text
+simulation/waveform.png
+```
+
+---
+
+## Applications
+
+T flip-flops are commonly used in:
+
+* Binary counters
+* Frequency dividers
+* Digital clocks
+* Registers
+* Sequential circuits
+* Toggle control circuits
+* Finite-state machines
+
+---
+
+## Advantages
+
+* Simple design
+* Easy to implement using Verilog
+* Useful for understanding sequential logic
+* Can be used to build counters
+* Requires only a single toggle input
+
+---
+
+## Conclusion
+
+This project demonstrates the design and simulation of a T flip-flop using Verilog HDL.
+
+The simulation verifies that the flip-flop holds its state when `T = 0` and toggles its state on every positive clock edge when `T = 1`. The active-high asynchronous reset forces the output to zero.
+
+The project provides a basic example of sequential digital logic and can be extended to create larger circuits such as binary counters and frequency dividers.
+
+---
+
+## Tools Used
+
+* Verilog HDL
+* Xilinx Vivado
+* Vivado Simulator
+* Git
+* GitHub
+
+---
+
+## Author
+
+T Flip-Flop Verilog Project
